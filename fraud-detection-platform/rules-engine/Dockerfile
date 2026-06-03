@@ -1,0 +1,14 @@
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
+WORKDIR /app
+COPY pom.xml .
+COPY rules-engine/pom.xml rules-engine/
+COPY decision-aggregator/pom.xml decision-aggregator/
+RUN mvn -pl rules-engine -am dependency:go-offline -B -q
+COPY rules-engine/src rules-engine/src
+RUN mvn -pl rules-engine package -DskipTests -B -q
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /app/rules-engine/target/rules-engine-*.jar app.jar
+EXPOSE 8081
+ENTRYPOINT ["java", "-jar", "app.jar"]

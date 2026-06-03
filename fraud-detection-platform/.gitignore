@@ -1,0 +1,12 @@
+# Java
+**/target/
+
+# Python
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.benchmarks
+
+# Models (Optional: uncomment if you choose Option B)
+# models/fraud_rf.joblib

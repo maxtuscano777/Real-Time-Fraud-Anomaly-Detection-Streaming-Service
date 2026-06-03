@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: rules-engine
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    streams:
+      application-id: fraud-rules-engine-v1
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      properties:
+        processing.guarantee: at_least_once
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+fraud:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    application-id: fraud-rules-engine-v1
+    input-topic: transactions.raw
+    output-topic: transactions.rule_scored
+  rules:
+    velocity:
+      window-seconds: 300
+      max-transactions: 10
+    threshold:
+      amount: 10000.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  pattern:
+    console: '{"timestamp":"%d{ISO8601}","level":"%p","service":"rules-engine","trace_id":"%X{trace_id}","msg":"%m"}%n'
+
+server:
+  port: 8081

@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "Transaction",
+  "namespace": "com.fintech.fraud.events",
+  "fields": [
+    { "name": "transaction_id", "type": "string" },
+    { "name": "account_id", "type": "string" },
+    { "name": "amount", "type": "double" },
+    { "name": "currency", "type": "string" },
+    { "name": "timestamp", "type": "string" },
+    { "name": "merchant_category", "type": "string" },
+    { "name": "issuer_country", "type": "string" },
+    { "name": "card_country", "type": "string" },
+    { "name": "ip_address", "type": "string" }
+  ]
+}

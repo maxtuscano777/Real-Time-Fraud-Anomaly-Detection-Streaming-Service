@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test Java services
+        run: mvn -B verify
+
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml-scoring-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Train model
+        run: python scripts/train_sample_model.py
+        env:
+          PYTHONPATH: src
+      - name: Lint
+        run: ruff check src tests
+      - name: Test with coverage
+        run: pytest tests --cov=ml_scoring --cov-report=xml -q
+        env:
+          PYTHONPATH: src
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [java, python]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Dockerfiles build
+        run: |
+          docker build -f rules-engine/Dockerfile .
+          docker build -f decision-aggregator/Dockerfile .
+          docker build -f ml-scoring-service/Dockerfile ml-scoring-service

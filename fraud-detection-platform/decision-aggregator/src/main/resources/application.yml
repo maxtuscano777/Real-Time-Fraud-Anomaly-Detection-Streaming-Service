@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: decision-aggregator
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    streams:
+      application-id: fraud-decision-aggregator-v1
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:fraud}
+    username: ${POSTGRES_USER:fraud}
+    password: ${POSTGRES_PASSWORD:fraud}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+fraud:
+  kafka:
+    rule-scored-topic: transactions.rule_scored
+    ml-scored-topic: transactions.ml_scored
+    scored-topic: transactions.scored
+    alerts-topic: alerts.fraud
+    join-grace-seconds: 5
+  decision:
+    rule-weight: 0.4
+    ml-weight: 0.6
+    allow-threshold: 0.3
+    block-threshold: 0.7
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info
+
+logging:
+  pattern:
+    console: '{"timestamp":"%d{ISO8601}","level":"%p","service":"decision-aggregator","trace_id":"%X{trace_id}","msg":"%m"}%n'
+
+server:
+  port: 8082

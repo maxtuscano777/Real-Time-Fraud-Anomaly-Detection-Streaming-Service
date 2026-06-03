@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fintech.fraud/schemas/ml-scored-transaction.json",
+  "title": "MLScoredTransaction",
+  "type": "object",
+  "required": ["transaction_id", "account_id", "ml_score", "scored_at"],
+  "properties": {
+    "transaction_id": { "type": "string" },
+    "account_id": { "type": "string" },
+    "ml_score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "feature_vector": {
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "explanation": {
+      "type": "object",
+      "properties": {
+        "similar_cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "case_id": { "type": "string" },
+              "similarity": { "type": "number" },
+              "label": { "type": "string" }
+            }
+          }
+        },
+        "top_features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "value": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "scored_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

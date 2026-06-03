@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "RuleScoredTransaction",
+  "namespace": "com.fintech.fraud.events",
+  "fields": [
+    { "name": "transaction_id", "type": "string" },
+    { "name": "account_id", "type": "string" },
+    { "name": "rule_score", "type": "double" },
+    { "name": "rule_hits", "type": { "type": "array", "items": "string" } },
+    { "name": "evaluated_at", "type": "string" }
+  ]
+}
